@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="Compare your salary against US market benchmarks and estimate the lifetime cost of not negotiating. Free tool from Salary Lab.">
+<meta name="robots" content="noindex, nofollow">
+<title>The Silence Tax Calculator — Salary Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0B2545; --navy-dark:#061629; --orange:#E07A1F; --orange-dark:#B85F0F;
+  --light:#F5F5F0; --grey:#7A7A7A; --red:#C62828; --green:#2E7D32; --white:#FFFFFF;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;-moz-user-select:none;user-select:none;}
+input,textarea,select{-webkit-user-select:text;-moz-user-select:text;user-select:text;}
+html,body{font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--light);color:var(--navy);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--light);position:relative;}
+.brand{padding:20px 24px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(11,37,69,0.08);}
+.brand-name{font-weight:900;font-size:14px;letter-spacing:1.5px;text-transform:uppercase;color:var(--navy);}
+.brand-tag{font-size:11px;color:var(--grey);font-weight:600;letter-spacing:0.5px;}
+.screen{flex:1;padding:32px 24px 100px;display:none;animation:fadeIn 0.4s ease;}
+.screen.active{display:flex;flex-direction:column;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.progress{display:flex;gap:6px;margin-bottom:32px;}
+.progress-dot{flex:1;height:4px;background:rgba(11,37,69,0.12);border-radius:2px;transition:background 0.3s;}
+.progress-dot.done{background:var(--orange);}
+.progress-dot.active{background:var(--navy);}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:12px;}
+h1{font-size:32px;font-weight:900;line-height:1.15;margin-bottom:16px;letter-spacing:-0.5px;}
+h2{font-size:24px;font-weight:800;line-height:1.2;margin-bottom:14px;letter-spacing:-0.3px;}
+p.lead{font-size:16px;line-height:1.55;color:var(--grey);margin-bottom:28px;}
+p.helper{font-size:13px;line-height:1.5;color:var(--grey);margin-top:12px;}
+label.q{display:block;font-size:13px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--navy);margin-bottom:10px;}
+input[type=text],input[type=number],input[type=email],input[type=search],select{width:100%;padding:18px 20px;font-size:18px;font-weight:600;font-family:inherit;border:2px solid rgba(11,37,69,0.15);border-radius:14px;background:var(--white);color:var(--navy);outline:none;transition:border-color 0.2s,box-shadow 0.2s;-webkit-appearance:none;appearance:none;}
+input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 4px rgba(224,122,31,0.12);}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%230B2545' d='M4 6l4 4 4-4'/></svg>");background-repeat:no-repeat;background-position:right 18px center;padding-right:48px;}
+optgroup{font-weight:800;color:var(--navy);font-size:13px;}
+option{font-weight:600;color:var(--navy);}
+.option-group{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
+.option{padding:18px 20px;border:2px solid rgba(11,37,69,0.15);border-radius:14px;background:var(--white);font-size:15px;font-weight:600;color:var(--navy);cursor:pointer;text-align:left;transition:all 0.15s;font-family:inherit;}
+.option:hover{border-color:rgba(11,37,69,0.35);}
+.option.selected{border-color:var(--orange);background:rgba(224,122,31,0.06);}
+.option-title{font-weight:700;font-size:15px;display:block;}
+.option-sub{font-size:12px;color:var(--grey);font-weight:500;display:block;margin-top:3px;}
+.btn-primary{width:100%;padding:20px;background:var(--navy);color:var(--white);font-size:16px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;border:none;border-radius:14px;cursor:pointer;font-family:inherit;transition:background 0.2s,transform 0.1s;margin-top:24px;}
+.btn-primary:hover{background:var(--navy-dark);}
+.btn-primary:active{transform:scale(0.98);}
+.btn-primary:disabled{background:rgba(11,37,69,0.25);cursor:not-allowed;}
+.btn-orange{background:var(--orange);}
+.btn-orange:hover{background:var(--orange-dark);}
+.btn-link{display:inline-block;margin-top:16px;color:var(--grey);font-size:13px;font-weight:600;text-decoration:underline;background:none;border:none;cursor:pointer;font-family:inherit;}
+.result-card{background:var(--navy);color:var(--white);padding:32px 24px;border-radius:20px;margin-bottom:20px;text-align:center;}
+.result-label{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;opacity:0.7;margin-bottom:8px;}
+.result-value{font-size:38px;font-weight:900;letter-spacing:-1px;line-height:1.1;color:var(--orange);}
+.result-sub{font-size:13px;opacity:0.8;margin-top:10px;line-height:1.5;}
+.blurred .result-value{filter:blur(14px);user-select:none;}
+.benchmark-card{background:var(--white);padding:22px;border-radius:16px;border:1px solid rgba(11,37,69,0.08);margin-bottom:16px;}
+.benchmark-row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(11,37,69,0.06);}
+.benchmark-row:last-child{border-bottom:none;}
+.benchmark-key{font-size:12px;font-weight:700;color:var(--grey);letter-spacing:0.3px;text-transform:uppercase;}
+.benchmark-val{font-size:18px;font-weight:900;color:var(--navy);}
+.benchmark-val.gap-pos{color:var(--red);}
+.benchmark-val.gap-neg{color:var(--green);}
+.metric-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px;}
+.metric{background:var(--white);padding:18px;border-radius:14px;border:1px solid rgba(11,37,69,0.08);}
+.metric-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--grey);margin-bottom:6px;}
+.metric-value{font-size:22px;font-weight:900;color:var(--navy);}
+.metric .small{font-size:13px;font-weight:700;color:var(--navy);}
+.diag{background:var(--white);border-left:4px solid var(--orange);padding:20px;border-radius:0 14px 14px 0;margin-bottom:20px;}
+.diag-title{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange);margin-bottom:8px;}
+.diag-text{font-size:15px;line-height:1.55;color:var(--navy);font-weight:500;}
+.cta-card{background:linear-gradient(135deg,var(--orange) 0%,var(--orange-dark) 100%);color:var(--white);padding:28px 24px;border-radius:20px;margin-top:8px;text-align:center;}
+.cta-title{font-size:20px;font-weight:900;line-height:1.2;margin-bottom:10px;}
+.cta-text{font-size:14px;line-height:1.5;opacity:0.95;margin-bottom:20px;}
+.cta-btn{display:block;width:100%;padding:18px;background:var(--white);color:var(--navy);font-size:14px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;border-radius:12px;text-decoration:none;text-align:center;transition:transform 0.1s;}
+.cta-btn:active{transform:scale(0.98);}
+.gate-card{background:var(--white);padding:28px 24px;border-radius:20px;border:2px solid var(--orange);text-align:center;}
+.gate-title{font-size:20px;font-weight:900;margin-bottom:10px;color:var(--navy);}
+.gate-text{font-size:14px;color:var(--grey);line-height:1.5;margin-bottom:20px;}
+.watermark{position:fixed;bottom:8px;right:10px;font-size:10px;color:rgba(11,37,69,0.35);font-weight:700;letter-spacing:1px;pointer-events:none;z-index:9999;}
+.error{color:var(--red);font-size:13px;font-weight:600;margin-top:8px;display:none;}
+.error.show{display:block;}
+.divider{height:1px;background:rgba(11,37,69,0.08);margin:24px 0;}
+.search-box{margin-bottom:12px;}
+.role-list{max-height:340px;overflow-y:auto;border:2px solid rgba(11,37,69,0.15);border-radius:14px;background:var(--white);}
+.role-item{padding:14px 18px;border-bottom:1px solid rgba(11,37,69,0.06);cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:var(--navy);}
+.role-item:hover{background:rgba(224,122,31,0.05);}
+.role-item.selected{background:rgba(224,122,31,0.1);border-left:3px solid var(--orange);}
+.role-item-median{font-size:12px;color:var(--grey);font-weight:700;}
+.role-group-header{padding:10px 18px 6px;font-size:11px;font-weight:800;color:var(--orange);text-transform:uppercase;letter-spacing:1px;background:var(--light);position:sticky;top:0;}
+@media (min-width:520px){.app{box-shadow:0 0 60px rgba(11,37,69,0.08);min-height:100vh;}}
+</style>
+</head>
+<body oncontextmenu="return false;" onselectstart="return false;" ondragstart="return false;">
+<div class="app">
+
+  <div class="brand">
+    <div class="brand-name">SALARY LAB</div>
+    <div class="brand-tag">SILENCE TAX CALCULATOR</div>
+  </div>
+
+  <!-- INTRO -->
+  <section class="screen active" id="screen-intro">
+    <div class="eyebrow">FREE — DATA-BACKED — 90 SECONDS</div>
+    <h1>What is your silence really costing you?</h1>
+    <p class="lead">Compare your salary against US market data for your specific role, experience and location. Get a directional estimate of what staying silent may cost over your remaining career.</p>
+    <button class="btn-primary" onclick="goTo('s1')">Start with my salary</button>
+    <p class="helper">Built on US median compensation data from public sources (BLS, Levels.fyi, Glassdoor, Payscale, Robert Half — 2024–2025). Not financial advice.</p>
+  </section>
+
+  <!-- Q1 SALARY -->
+  <section class="screen" id="s1">
+    <div class="progress"><div class="progress-dot active"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div></div>
+    <div class="eyebrow">QUESTION 1 OF 6</div>
+    <h2>Your current annual salary</h2>
+    <p class="lead">Gross base pay, in USD. Exclude bonuses and equity for now.</p>
+    <label class="q">Annual base salary (USD)</label>
+    <input type="number" id="in-salary" inputmode="numeric" placeholder="e.g. 75000" min="0">
+    <div class="error" id="err-salary">Please enter a valid amount.</div>
+    <button class="btn-primary" onclick="next1()">Continue</button>
+  </section>
+
+  <!-- Q2 ROLE — searchable list -->
+  <section class="screen" id="s2">
+    <div class="progress"><div class="progress-dot done"></div><div class="progress-dot active"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div></div>
+    <div class="eyebrow">QUESTION 2 OF 6</div>
+    <h2>What is your job title?</h2>
+    <p class="lead">Pick the closest match from 180+ roles across 16 industries. The number next to each is the US national median.</p>
+    <div class="search-box">
+      <input type="search" id="role-search" placeholder="Search… e.g. nurse, engineer, teacher" oninput="filterRoles()">
+    </div>
+    <div class="role-list" id="role-list"></div>
+    <div class="error" id="err-role">Please pick a role.</div>
+    <button class="btn-primary" onclick="next2()">Continue</button>
+  </section>
+
+  <!-- Q3 EXPERIENCE -->
+  <section class="screen" id="s3">
+    <div class="progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot active"></div><div class="progress-dot"></div><div class="progress-dot"></div><div class="progress-dot"></div></div>
+    <div class="eyebrow">QUESTION 3 OF 6</div>
+    <h2>How many years in this field?</h2>
+    <p class="lead">Total experience in this role family — not just at your current company.</p>
+    <div class="option-group">
+      <button class="option" data-val="0.70" data-label="0–1 years" onclick="pick('exp',this)"><span class="option-title">0–1 year</span><span class="option-sub">Entry level — 70% of median</span></button>
+      <button class="option" data-val="0.85" data-label="2–3 years" onclick="pick('exp',this)"><span class="option-title">2–3 years</span><span class="option-sub">Early career — 85% of median</span></button>
+      <button class="option" data-val="1.00" data-label="4–6 years" onclick="pick('exp',this)"><span class="option-title">4–6 years</span><span class="option-sub">Mid level — at median</span></button>
+      <button class="option" data-val="1.15" data-label="7–10 years" onclick="pick('exp',this)"><span class="option-title">7–10 years</span><span class="option-sub">Experienced — 115% of median</span></button>
+      <button class="option" data-val="1.30" data-label="11–15 years" onclick="pick('exp',this)"><span class="option-title">11–15 years</span><span class="option-sub">Senior — 130% of median</span></button>
+      <button class="option" data-val="1.42" data-label="16–20 years" onclick="pick('exp',this)"><span class="option-title">16–20 years</span><span class="option-sub">Highly experienced — 142% of median</span></button>
+      <button class="option" data-val="1.55" data-label="20+ years" onclick="pick('exp',this)"><span class="option-title">20+ years</span><span class="option-sub">Veteran — 155% of median</span></button>
+    </div>
+    <div class="error" id="err-exp">Pick one option to continue.</div>
+    <button class="btn-primary" onclick="next3()">Continue</button>
+  </section>
+
+  <!-- Q4 LOCATION -->
+  <section class="screen" id="s4">
+    <div class="progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot active"></div><div class="progress-dot"></div><div class="progress-dot"></div></div>
+    <div class="eyebrow">QUESTION 4 OF 6</div>
+    <h2>Where do you work?</h2>
+    <p class="lead">Location changes the same role's salary by 30–60%. Pick the closest match.</p>
+    <div class="option-group">
+      <button class="option" data-val="1.35" data-label="Tier 1 metro" onclick="pick('loc',this)"><span class="option-title">San Francisco / NYC / Seattle / Boston</span><span class="option-sub">Tier 1 — +35% over national median</span></button>
+      <button class="option" data-val="1.18" data-label="Tier 2 metro" onclick="pick('loc',this)"><span class="option-title">LA / DC / Chicago / Austin / Denver / San Diego</span><span class="option-sub">Tier 2 — +18%</span></button>
+      <button class="option" data-val="1.05" data-label="Tier 3 metro" onclick="pick('loc',this)"><span class="option-title">Other major US metro (Atlanta, Dallas, Miami, Phoenix…)</span><span class="option-sub">Tier 3 — +5%</span></button>
+      <button class="option" data-val="0.92" data-label="Smaller US city" onclick="pick('loc',this)"><span class="option-title">Smaller US city or suburb</span><span class="option-sub">Tier 4 — −8%</span></button>
+      <button class="option" data-val="0.80" data-label="Rural / small town" onclick="pick('loc',this)"><span class="option-title">Rural area / small town</span><span class="option-sub">Tier 5 — −20%</span></button>
+      <button class="option" data-val="1.05" data-label="Remote (US)" onclick="pick('loc',this)"><span class="option-title">Fully remote (US-based)</span><span class="option-sub">Remote — +5% blended</span></button>
+    </div>
+    <div class="error" id="err-loc">Pick one option to continue.</div>
+    <button class="btn-primary" onclick="next4()">Continue</button>
+  </section>
+
+  <!-- Q5 YEARS LEFT -->
+  <section class="screen" id="s5">
+    <div class="progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot active"></div><div class="progress-dot"></div></div>
+    <div class="eyebrow">QUESTION 5 OF 6</div>
+    <h2>Working years left in your career</h2>
+    <p class="lead">Until you plan to fully stop working.</p>
+    <div class="option-group">
+      <button class="option" data-val="5" onclick="pick('years',this)"><span class="option-title">5 years or less</span></button>
+      <button class="option" data-val="10" onclick="pick('years',this)"><span class="option-title">About 10 years</span></button>
+      <button class="option" data-val="20" onclick="pick('years',this)"><span class="option-title">About 20 years</span></button>
+      <button class="option" data-val="30" onclick="pick('years',this)"><span class="option-title">About 30 years</span></button>
+      <button class="option" data-val="40" onclick="pick('years',this)"><span class="option-title">40 years or more</span></button>
+    </div>
+    <div class="error" id="err-years">Pick one option to continue.</div>
+    <button class="btn-primary" onclick="next5()">Continue</button>
+  </section>
+
+  <!-- Q6 LAST RAISE -->
+  <section class="screen" id="s6">
+    <div class="progress"><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot done"></div><div class="progress-dot active"></div></div>
+    <div class="eyebrow">QUESTION 6 OF 6</div>
+    <h2>Last real negotiation?</h2>
+    <p class="lead">A real negotiation — not the standard yearly bump.</p>
+    <div class="option-group">
+      <button class="option" data-val="never" onclick="pick('raise',this)"><span class="option-title">Never</span><span class="option-sub">I've always taken what was offered</span></button>
+      <button class="option" data-val="3y" onclick="pick('raise',this)"><span class="option-title">More than 3 years ago</span></button>
+      <button class="option" data-val="1y" onclick="pick('raise',this)"><span class="option-title">In the last 1–3 years</span></button>
+      <button class="option" data-val="recent" onclick="pick('raise',this)"><span class="option-title">In the last 12 months</span></button>
+    </div>
+    <div class="error" id="err-raise">Pick one option to continue.</div>
+    <button class="btn-primary" onclick="finishCalc()">See my benchmark</button>
+  </section>
+
+  <!-- TEASER + GATE -->
+  <section class="screen" id="screen-teaser">
+    <div class="eyebrow">YOUR BENCHMARK IS READY</div>
+    <h2>We've matched your role to US market data</h2>
+    <p class="lead">Below is the estimated lifetime cost range. Unlock to see the full benchmark breakdown.</p>
+    <div class="result-card blurred">
+      <div class="result-label">ESTIMATED LIFETIME COST RANGE</div>
+      <div class="result-value" id="teaser-value">$000,000</div>
+      <div class="result-sub">Directional estimate. Not a forecast.</div>
+    </div>
+    <div class="gate-card">
+      <div class="gate-title">Where should we send the full report?</div>
+      <div class="gate-text">Your role-specific benchmark, market gap, and full breakdown — sent to your inbox. No spam.</div>
+      <input type="email" id="in-email" placeholder="you@email.com" autocomplete="email">
+      <div class="error" id="err-email">Please enter a valid email.</div>
+      <button class="btn-primary btn-orange" onclick="submitEmail()" id="btn-unlock">Unlock my breakdown</button>
+    </div>
+  </section>
+
+  <!-- FULL RESULT -->
+  <section class="screen" id="screen-result">
+    <div class="eyebrow">UNLOCKED — DATA-BACKED ESTIMATE</div>
+    <h2>Your market benchmark</h2>
+    <p class="lead" id="result-intro">—</p>
+
+    <div class="benchmark-card">
+      <div class="benchmark-row">
+        <div class="benchmark-key">Your salary</div>
+        <div class="benchmark-val" id="b-yours">$0</div>
+      </div>
+      <div class="benchmark-row">
+        <div class="benchmark-key">Role national median</div>
+        <div class="benchmark-val" id="b-median">$0</div>
+      </div>
+      <div class="benchmark-row">
+        <div class="benchmark-key">Adjusted for experience</div>
+        <div class="benchmark-val" id="b-exp">$0</div>
+      </div>
+      <div class="benchmark-row">
+        <div class="benchmark-key">Adjusted for location</div>
+        <div class="benchmark-val" id="b-loc">$0</div>
+      </div>
+      <div class="benchmark-row">
+        <div class="benchmark-key">Estimated annual gap</div>
+        <div class="benchmark-val" id="b-gap">$0</div>
+      </div>
+    </div>
+
+    <div class="result-card">
+      <div class="result-label">ESTIMATED LIFETIME RANGE</div>
+      <div class="result-value" id="final-value">$000,000</div>
+      <div class="result-sub" id="final-range">Low–high estimate over your remaining career.</div>
+    </div>
+
+    <div class="metric-row">
+      <div class="metric">
+        <div class="metric-label">YOU VS BENCHMARK</div>
+        <div class="metric-value" id="m-pct">—</div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">LEVERAGE SIGNAL</div>
+        <div class="metric-value"><span id="m-lev">0</span><span class="small"> / 20</span></div>
+      </div>
+    </div>
+
+    <div class="diag">
+      <div class="diag-title">WHAT THIS MEANS</div>
+      <div class="diag-text" id="diag-text">—</div>
+    </div>
+
+    <div class="diag" style="border-left-color:var(--grey);">
+      <div class="diag-title" style="color:var(--grey);">METHOD &amp; LIMITS</div>
+      <div class="diag-text" style="font-size:13px;color:var(--grey);">Benchmarks are US national medians from public 2024–2025 sources (BLS OEWS, Levels.fyi, Glassdoor, Payscale, Robert Half). Adjusted by your experience band and location tier. The lifetime range assumes a 4% discount rate applied to a flat annual gap, with a low/high band reflecting variability we don't measure (company stage, manager, performance, equity). This is a directional estimate, not a forecast or financial advice. Real outcomes depend on your specific situation.</div>
+    </div>
+
+    <div class="cta-card">
+      <div class="cta-title">Want to go beyond the benchmark?</div>
+      <div class="cta-text">A 1:1 Salary Audit Call looks at your actual situation — role, market, alternatives — and helps you decide what (if anything) makes sense to do next.</div>
+      <a href="#" id="cta-link" class="cta-btn" target="_blank" rel="noopener">Book a Salary Audit Call →</a>
+    </div>
+
+    <button class="btn-link" onclick="restart()">Start over</button>
+  </section>
+
+  <div class="watermark" id="wm">@SALARYLAB</div>
+</div>
+
+<script>
+// === CONFIG — replace before going live ===
+var FORMSPREE_URL = "https://formspree.io/f/YOUR_FORM_ID";
+var BOOKING_URL = "https://stan.store/salarylab";
+var INSTAGRAM_HANDLE = "@salarylab";
+// ===========================================
+
+document.getElementById('wm').textContent = INSTAGRAM_HANDLE.toUpperCase();
+document.getElementById('cta-link').href = BOOKING_URL;
+
+// === ROLE BENCHMARK DATABASE — US national medians (USD, 2024–25 estimates) ===
+// Sources: BLS OEWS, Levels.fyi, Glassdoor, Payscale, Robert Half Salary Guide
+// 16 families, 180+ roles
+var ROLES = [
+  // 1. TECH & SOFTWARE
+  { g:'Tech & Software', t:'Software Engineer', m:120000 },
+  { g:'Tech & Software', t:'Senior Software Engineer', m:165000 },
+  { g:'Tech & Software', t:'Staff / Principal Engineer', m:215000 },
+  { g:'Tech & Software', t:'Engineering Manager', m:200000 },
+  { g:'Tech & Software', t:'Frontend Developer', m:110000 },
+  { g:'Tech & Software', t:'Backend Developer', m:125000 },
+  { g:'Tech & Software', t:'Full Stack Developer', m:115000 },
+  { g:'Tech & Software', t:'Mobile Developer (iOS/Android)', m:120000 },
+  { g:'Tech & Software', t:'DevOps / SRE Engineer', m:140000 },
+  { g:'Tech & Software', t:'Cloud Architect', m:160000 },
+  { g:'Tech & Software', t:'Security Engineer', m:140000 },
+  { g:'Tech & Software', t:'QA / Test Engineer', m:90000 },
+  { g:'Tech & Software', t:'Data Engineer', m:130000 },
+  { g:'Tech & Software', t:'Data Scientist', m:135000 },
+  { g:'Tech & Software', t:'Machine Learning Engineer', m:165000 },
+  { g:'Tech & Software', t:'Data Analyst', m:80000 },
+  { g:'Tech & Software', t:'IT Support / Helpdesk', m:55000 },
+  { g:'Tech & Software', t:'Network Engineer', m:95000 },
+  { g:'Tech & Software', t:'Database Administrator (DBA)', m:100000 },
+  { g:'Tech & Software', t:'Technical Writer', m:85000 },
+
+  // 2. ENGINEERING (non-software)
+  { g:'Engineering', t:'Mechanical Engineer', m:95000 },
+  { g:'Engineering', t:'Electrical Engineer', m:105000 },
+  { g:'Engineering', t:'Civil Engineer', m:90000 },
+  { g:'Engineering', t:'Structural Engineer', m:95000 },
+  { g:'Engineering', t:'Chemical Engineer', m:105000 },
+  { g:'Engineering', t:'Aerospace Engineer', m:120000 },
+  { g:'Engineering', t:'Industrial Engineer', m:95000 },
+  { g:'Engineering', t:'Biomedical Engineer', m:100000 },
+  { g:'Engineering', t:'Environmental Engineer', m:95000 },
+  { g:'Engineering', t:'Petroleum Engineer', m:135000 },
+  { g:'Engineering', t:'Manufacturing Engineer', m:90000 },
+  { g:'Engineering', t:'Quality Engineer', m:90000 },
+
+  // 3. PRODUCT & DESIGN
+  { g:'Product & Design', t:'Product Manager', m:130000 },
+  { g:'Product & Design', t:'Senior Product Manager', m:170000 },
+  { g:'Product & Design', t:'Group / Director of Product', m:210000 },
+  { g:'Product & Design', t:'Product Designer', m:115000 },
+  { g:'Product & Design', t:'UX Designer', m:100000 },
+  { g:'Product & Design', t:'UI Designer', m:95000 },
+  { g:'Product & Design', t:'UX Researcher', m:120000 },
+  { g:'Product & Design', t:'Design Lead / Manager', m:150000 },
+  { g:'Product & Design', t:'Service Designer', m:110000 },
+  { g:'Product & Design', t:'Design Systems Lead', m:135000 },
+  { g:'Product & Design', t:'Product Operations Manager', m:120000 },
+
+  // 4. SALES
+  { g:'Sales', t:'SDR / BDR (entry sales)', m:65000 },
+  { g:'Sales', t:'Inside Sales Rep', m:62000 },
+  { g:'Sales', t:'Field Sales Rep', m:90000 },
+  { g:'Sales', t:'Account Executive (OTE)', m:115000 },
+  { g:'Sales', t:'Senior Account Executive (OTE)', m:155000 },
+  { g:'Sales', t:'Enterprise Account Executive', m:185000 },
+  { g:'Sales', t:'Sales Engineer / Solutions Engineer', m:135000 },
+  { g:'Sales', t:'Account Manager', m:80000 },
+  { g:'Sales', t:'Customer Success Manager', m:95000 },
+  { g:'Sales', t:'Sales Manager', m:140000 },
+  { g:'Sales', t:'Sales Director', m:185000 },
+  { g:'Sales', t:'VP Sales', m:230000 },
+
+  // 5. MARKETING
+  { g:'Marketing', t:'Marketing Coordinator', m:55000 },
+  { g:'Marketing', t:'Marketing Manager', m:90000 },
+  { g:'Marketing', t:'Senior Marketing Manager', m:120000 },
+  { g:'Marketing', t:'Marketing Director', m:150000 },
+  { g:'Marketing', t:'Chief Marketing Officer (CMO)', m:200000 },
+  { g:'Marketing', t:'Content Marketer / Writer', m:70000 },
+  { g:'Marketing', t:'SEO Specialist', m:75000 },
+  { g:'Marketing', t:'Performance / Paid Marketer', m:90000 },
+  { g:'Marketing', t:'Growth Marketer', m:105000 },
+  { g:'Marketing', t:'Product Marketing Manager', m:135000 },
+  { g:'Marketing', t:'Brand Manager', m:95000 },
+  { g:'Marketing', t:'Social Media Manager', m:65000 },
+  { g:'Marketing', t:'Email Marketing Manager', m:80000 },
+  { g:'Marketing', t:'PR Specialist', m:70000 },
+
+  // 6. FINANCE & ACCOUNTING
+  { g:'Finance & Accounting', t:'Bookkeeper', m:50000 },
+  { g:'Finance & Accounting', t:'Accountant', m:65000 },
+  { g:'Finance & Accounting', t:'Senior Accountant', m:90000 },
+  { g:'Finance & Accounting', t:'Financial Analyst', m:80000 },
+  { g:'Finance & Accounting', t:'Senior Financial Analyst', m:110000 },
+  { g:'Finance & Accounting', t:'FP&A Manager', m:130000 },
+  { g:'Finance & Accounting', t:'Controller', m:140000 },
+  { g:'Finance & Accounting', t:'Finance Director', m:175000 },
+  { g:'Finance & Accounting', t:'CFO', m:230000 },
+  { g:'Finance & Accounting', t:'Investment / Equity Analyst', m:100000 },
+  { g:'Finance & Accounting', t:'Auditor', m:80000 },
+  { g:'Finance & Accounting', t:'Tax Specialist', m:75000 },
+  { g:'Finance & Accounting', t:'Treasury Analyst', m:90000 },
+  { g:'Finance & Accounting', t:'Risk Analyst', m:95000 },
+
+  // 7. OPERATIONS & PM
+  { g:'Operations & PM', t:'Project Coordinator', m:60000 },
+  { g:'Operations & PM', t:'Project Manager', m:90000 },
+  { g:'Operations & PM', t:'Senior Project Manager', m:120000 },
+  { g:'Operations & PM', t:'Program Manager', m:130000 },
+  { g:'Operations & PM', t:'Operations Manager', m:90000 },
+  { g:'Operations & PM', t:'Director of Operations', m:160000 },
+  { g:'Operations & PM', t:'COO', m:220000 },
+  { g:'Operations & PM', t:'Business Analyst', m:85000 },
+  { g:'Operations & PM', t:'Operations Analyst', m:75000 },
+  { g:'Operations & PM', t:'Process Improvement Analyst', m:85000 },
+  { g:'Operations & PM', t:'Office Manager', m:60000 },
+  { g:'Operations & PM', t:'Executive Assistant', m:70000 },
+  { g:'Operations & PM', t:'Chief of Staff', m:140000 },
+
+  // 8. HR & PEOPLE
+  { g:'HR & People', t:'HR Coordinator', m:55000 },
+  { g:'HR & People', t:'HR Generalist', m:70000 },
+  { g:'HR & People', t:'HR Manager', m:90000 },
+  { g:'HR & People', t:'HR Business Partner (HRBP)', m:105000 },
+  { g:'HR & People', t:'HR Director', m:145000 },
+  { g:'HR & People', t:'Chief People Officer / CHRO', m:200000 },
+  { g:'HR & People', t:'Recruiter / Talent Acquisition', m:75000 },
+  { g:'HR & People', t:'Senior Recruiter / TA Lead', m:115000 },
+  { g:'HR & People', t:'Compensation Analyst', m:90000 },
+  { g:'HR & People', t:'Benefits Administrator', m:70000 },
+  { g:'HR & People', t:'Learning & Development Specialist', m:80000 },
+  { g:'HR & People', t:'DEI Manager', m:100000 },
+
+  // 9. LEGAL
+  { g:'Legal', t:'Legal Assistant', m:50000 },
+  { g:'Legal', t:'Paralegal', m:60000 },
+  { g:'Legal', t:'Associate Attorney', m:130000 },
+  { g:'Legal', t:'Corporate Lawyer', m:155000 },
+  { g:'Legal', t:'Litigation Attorney', m:145000 },
+  { g:'Legal', t:'Patent Attorney', m:175000 },
+  { g:'Legal', t:'Senior Counsel', m:185000 },
+  { g:'Legal', t:'General Counsel', m:230000 },
+  { g:'Legal', t:'Compliance Officer', m:90000 },
+  { g:'Legal', t:'Contract Manager', m:95000 },
+  { g:'Legal', t:'Legal Operations Manager', m:110000 },
+
+  // 10. CONSULTING & STRATEGY
+  { g:'Consulting & Strategy', t:'Consulting Analyst', m:90000 },
+  { g:'Consulting & Strategy', t:'Associate Consultant', m:125000 },
+  { g:'Consulting & Strategy', t:'Senior Consultant', m:150000 },
+  { g:'Consulting & Strategy', t:'Engagement Manager', m:190000 },
+  { g:'Consulting & Strategy', t:'Consulting Manager', m:175000 },
+  { g:'Consulting & Strategy', t:'Principal Consultant', m:240000 },
+  { g:'Consulting & Strategy', t:'Partner (consulting)', m:400000 },
+  { g:'Consulting & Strategy', t:'Strategy Analyst', m:95000 },
+  { g:'Consulting & Strategy', t:'Strategy Manager', m:145000 },
+  { g:'Consulting & Strategy', t:'Management Consultant', m:130000 },
+  { g:'Consulting & Strategy', t:'Big 4 Senior Associate', m:110000 },
+
+  // 11. HEALTHCARE
+  { g:'Healthcare', t:'Medical Assistant', m:42000 },
+  { g:'Healthcare', t:'Registered Nurse (RN)', m:82000 },
+  { g:'Healthcare', t:'Nurse Practitioner (NP)', m:120000 },
+  { g:'Healthcare', t:'Physician Assistant (PA)', m:125000 },
+  { g:'Healthcare', t:'Pharmacist', m:130000 },
+  { g:'Healthcare', t:'Physical Therapist', m:95000 },
+  { g:'Healthcare', t:'Occupational Therapist', m:90000 },
+  { g:'Healthcare', t:'Radiologic Technologist', m:70000 },
+  { g:'Healthcare', t:'Dental Hygienist', m:80000 },
+  { g:'Healthcare', t:'Dentist', m:170000 },
+  { g:'Healthcare', t:'Physician (general)', m:235000 },
+  { g:'Healthcare', t:'Surgeon', m:350000 },
+  { g:'Healthcare', t:'Mental Health Counselor / Therapist', m:60000 },
+  { g:'Healthcare', t:'Psychologist', m:90000 },
+  { g:'Healthcare', t:'Healthcare Administrator', m:105000 },
+
+  // 12. EDUCATION
+  { g:'Education', t:'Teacher (K–12, public)', m:62000 },
+  { g:'Education', t:'Teacher (private school)', m:55000 },
+  { g:'Education', t:'Special Education Teacher', m:65000 },
+  { g:'Education', t:'School Counselor', m:62000 },
+  { g:'Education', t:'School Administrator / Principal', m:105000 },
+  { g:'Education', t:'Adjunct Professor', m:40000 },
+  { g:'Education', t:'University Professor', m:95000 },
+  { g:'Education', t:'Instructional Designer', m:75000 },
+  { g:'Education', t:'Curriculum Developer', m:75000 },
+  { g:'Education', t:'Education Consultant', m:80000 },
+  { g:'Education', t:'Librarian', m:60000 },
+  { g:'Education', t:'Private Tutor', m:50000 },
+
+  // 13. CREATIVE & MEDIA
+  { g:'Creative & Media', t:'Graphic Designer', m:60000 },
+  { g:'Creative & Media', t:'Senior Designer / Art Director', m:95000 },
+  { g:'Creative & Media', t:'Copywriter', m:65000 },
+  { g:'Creative & Media', t:'Senior Copywriter', m:90000 },
+  { g:'Creative & Media', t:'Video Editor', m:65000 },
+  { g:'Creative & Media', t:'Motion Designer', m:85000 },
+  { g:'Creative & Media', t:'3D Artist', m:80000 },
+  { g:'Creative & Media', t:'Photographer', m:55000 },
+  { g:'Creative & Media', t:'Illustrator / Animator', m:65000 },
+  { g:'Creative & Media', t:'Editor (writing / publishing)', m:70000 },
+  { g:'Creative & Media', t:'Journalist / Reporter', m:55000 },
+  { g:'Creative & Media', t:'Film / TV Producer', m:90000 },
+  { g:'Creative & Media', t:'Music Producer', m:70000 },
+
+  // 14. SKILLED TRADES & CONSTRUCTION
+  { g:'Skilled Trades & Construction', t:'Electrician', m:65000 },
+  { g:'Skilled Trades & Construction', t:'Plumber', m:62000 },
+  { g:'Skilled Trades & Construction', t:'Carpenter', m:55000 },
+  { g:'Skilled Trades & Construction', t:'HVAC Technician', m:55000 },
+  { g:'Skilled Trades & Construction', t:'Welder', m:50000 },
+  { g:'Skilled Trades & Construction', t:'Mason', m:55000 },
+  { g:'Skilled Trades & Construction', t:'Roofer', m:50000 },
+  { g:'Skilled Trades & Construction', t:'Painter', m:50000 },
+  { g:'Skilled Trades & Construction', t:'Auto Mechanic', m:48000 },
+  { g:'Skilled Trades & Construction', t:'Heavy Equipment Operator', m:58000 },
+  { g:'Skilled Trades & Construction', t:'Site Foreman', m:75000 },
+  { g:'Skilled Trades & Construction', t:'Construction Manager', m:100000 },
+
+  // 15. LOGISTICS & SUPPLY CHAIN — chronically underpaid family
+  { g:'Logistics & Supply Chain', t:'Warehouse Associate', m:38000 },
+  { g:'Logistics & Supply Chain', t:'Forklift Operator', m:42000 },
+  { g:'Logistics & Supply Chain', t:'Shipping / Receiving Clerk', m:40000 },
+  { g:'Logistics & Supply Chain', t:'Delivery Driver (van)', m:42000 },
+  { g:'Logistics & Supply Chain', t:'Truck Driver (CDL, regional)', m:55000 },
+  { g:'Logistics & Supply Chain', t:'Long-Haul / OTR Trucker', m:70000 },
+  { g:'Logistics & Supply Chain', t:'Dispatcher', m:50000 },
+  { g:'Logistics & Supply Chain', t:'Warehouse Supervisor', m:58000 },
+  { g:'Logistics & Supply Chain', t:'Logistics Coordinator', m:58000 },
+  { g:'Logistics & Supply Chain', t:'Freight Forwarder', m:58000 },
+  { g:'Logistics & Supply Chain', t:'Customs Broker', m:65000 },
+  { g:'Logistics & Supply Chain', t:'Inventory Manager', m:70000 },
+  { g:'Logistics & Supply Chain', t:'Procurement Specialist', m:70000 },
+  { g:'Logistics & Supply Chain', t:'Procurement Manager', m:100000 },
+  { g:'Logistics & Supply Chain', t:'Supply Chain Analyst', m:75000 },
+  { g:'Logistics & Supply Chain', t:'Supply Chain Manager', m:105000 },
+  { g:'Logistics & Supply Chain', t:'Logistics Manager', m:90000 },
+  { g:'Logistics & Supply Chain', t:'Fleet Manager', m:80000 },
+  { g:'Logistics & Supply Chain', t:'Distribution Center Manager', m:95000 },
+  { g:'Logistics & Supply Chain', t:'Director of Logistics', m:140000 },
+
+  // 16. HOSPITALITY & CUSTOMER SERVICE
+  { g:'Hospitality & Customer Service', t:'Customer Support Rep', m:42000 },
+  { g:'Hospitality & Customer Service', t:'Call Center Agent', m:38000 },
+  { g:'Hospitality & Customer Service', t:'Senior Support / Team Lead', m:62000 },
+  { g:'Hospitality & Customer Service', t:'Customer Support Manager', m:80000 },
+  { g:'Hospitality & Customer Service', t:'Hotel Front Desk', m:35000 },
+  { g:'Hospitality & Customer Service', t:'Concierge', m:40000 },
+  { g:'Hospitality & Customer Service', t:'Housekeeping Supervisor', m:42000 },
+  { g:'Hospitality & Customer Service', t:'Hotel Manager', m:65000 },
+  { g:'Hospitality & Customer Service', t:'Server / Waiter', m:35000 },
+  { g:'Hospitality & Customer Service', t:'Bartender', m:40000 },
+  { g:'Hospitality & Customer Service', t:'Restaurant Manager', m:58000 },
+  { g:'Hospitality & Customer Service', t:'Chef', m:58000 },
+  { g:'Hospitality & Customer Service', t:'Executive Chef', m:85000 },
+  { g:'Hospitality & Customer Service', t:'Event Planner', m:55000 },
+  { g:'Hospitality & Customer Service', t:'Travel Agent', m:45000 }
+];
+
+var state = {
+  salary:0, roleIdx:-1, role:null,
+  exp:0, expLabel:'', loc:0, locLabel:'',
+  years:0, raise:'',
+  expectedSalary:0, gap:0,
+  silenceTaxLow:0, silenceTax:0, silenceTaxHigh:0,
+  leverage:0
+};
+
+function renderRoles(filter){
+  var list = document.getElementById('role-list');
+  list.innerHTML = '';
+  var lastGroup = '';
+  var f = (filter || '').toLowerCase().trim();
+  for (var i=0;i<ROLES.length;i++){
+    var r = ROLES[i];
+    if (f && r.t.toLowerCase().indexOf(f) === -1 && r.g.toLowerCase().indexOf(f) === -1) continue;
+    if (r.g !== lastGroup){
+      var h = document.createElement('div');
+      h.className = 'role-group-header';
+      h.textContent = r.g;
+      list.appendChild(h);
+      lastGroup = r.g;
+    }
+    var item = document.createElement('div');
+    item.className = 'role-item' + (state.roleIdx === i ? ' selected' : '');
+    item.setAttribute('data-idx', i);
+    item.innerHTML = '<span>' + r.t + '</span><span class="role-item-median">$' + (r.m/1000).toFixed(0) + 'k</span>';
+    item.onclick = (function(idx){ return function(){ selectRole(idx); }; })(i);
+    list.appendChild(item);
+  }
+}
+function filterRoles(){ renderRoles(document.getElementById('role-search').value); }
+function selectRole(i){
+  state.roleIdx = i;
+  state.role = ROLES[i];
+  var items = document.querySelectorAll('.role-item');
+  for (var j=0;j<items.length;j++) items[j].classList.remove('selected');
+  for (var k=0;k<items.length;k++){
+    if (parseInt(items[k].getAttribute('data-idx'),10) === i) items[k].classList.add('selected');
+  }
+}
+renderRoles('');
+
+function goTo(id){
+  var screens = document.querySelectorAll('.screen');
+  for (var i=0;i<screens.length;i++) screens[i].classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function showErr(id){ document.getElementById(id).classList.add('show'); }
+function hideErr(id){ document.getElementById(id).classList.remove('show'); }
+
+function pick(field, el){
+  var group = el.parentNode.querySelectorAll('.option');
+  for (var i=0;i<group.length;i++) group[i].classList.remove('selected');
+  el.classList.add('selected');
+  state[field] = parseFloat(el.getAttribute('data-val'));
+  if (isNaN(state[field])) state[field] = el.getAttribute('data-val');
+  var lbl = el.getAttribute('data-label');
+  if (lbl){
+    if (field === 'exp') state.expLabel = lbl;
+    if (field === 'loc') state.locLabel = lbl;
+  }
+}
+
+function next1(){
+  var v = parseFloat(document.getElementById('in-salary').value);
+  if (!v || v < 1000){ showErr('err-salary'); return; }
+  hideErr('err-salary');
+  state.salary = v;
+  goTo('s2');
+}
+function next2(){
+  if (state.roleIdx < 0){ showErr('err-role'); return; }
+  hideErr('err-role');
+  goTo('s3');
+}
+function next3(){
+  if (!state.exp){ showErr('err-exp'); return; }
+  hideErr('err-exp');
+  goTo('s4');
+}
+function next4(){
+  if (!state.loc){ showErr('err-loc'); return; }
+  hideErr('err-loc');
+  goTo('s5');
+}
+function next5(){
+  if (!state.years){ showErr('err-years'); return; }
+  hideErr('err-years');
+  state.years = parseInt(state.years,10);
+  goTo('s6');
+}
+
+function finishCalc(){
+  if (!state.raise){ showErr('err-raise'); return; }
+  hideErr('err-raise');
+
+  // Expected salary = role median × experience factor × location factor
+  var median = state.role.m;
+  var expAdj = Math.round(median * state.exp);
+  var locAdj = Math.round(expAdj * state.loc);
+  state.expectedSalary = locAdj;
+  state.gap = Math.max(0, state.expectedSalary - state.salary);
+
+  // Annuity factor (4% discount)
+  var annuity = { 5:4.45, 10:8.11, 20:13.59, 30:17.29, 40:19.79 };
+  var f = annuity[state.years] || 13.59;
+  var base = state.gap * f;
+  state.silenceTaxLow = Math.round(base * 1.0);
+  state.silenceTax = Math.round(base * 1.4);
+  state.silenceTaxHigh = Math.round(base * 1.8);
+
+  // Leverage signal
+  var lev = 4;
+  // role family weight
+  var groupLev = {
+    'Tech & Software':4, 'Engineering':3, 'Product & Design':3, 'Sales':4,
+    'Marketing':2, 'Finance & Accounting':2, 'Operations & PM':2, 'HR & People':1,
+    'Legal':3, 'Consulting & Strategy':3, 'Healthcare':2, 'Education':0,
+    'Creative & Media':1, 'Skilled Trades & Construction':2,
+    'Logistics & Supply Chain':1, 'Hospitality & Customer Service':0
+  };
+  lev += (groupLev[state.role.g] || 1);
+  // experience
+  if (state.exp >= 1.30) lev += 4;
+  else if (state.exp >= 1.15) lev += 3;
+  else if (state.exp >= 1.00) lev += 2;
+  else if (state.exp >= 0.85) lev += 1;
+  // raise recency
+  var raiseLev = { never:4, '3y':3, '1y':1, recent:0 };
+  lev += (raiseLev[state.raise] || 0);
+  // gap size
+  var pct = state.gap / state.salary;
+  if (pct >= 0.30) lev += 3;
+  else if (pct >= 0.15) lev += 2;
+  else if (pct >= 0.05) lev += 1;
+  if (lev > 20) lev = 20;
+  if (lev < 1) lev = 1;
+  state.leverage = lev;
+
+  document.getElementById('teaser-value').textContent = formatRange(state.silenceTaxLow, state.silenceTaxHigh);
+  goTo('screen-teaser');
+}
+
+function formatMoney(n){
+  if (n >= 1000000) return '$' + (n/1000000).toFixed(2) + 'M';
+  return '$' + Math.round(n).toLocaleString('en-US');
+}
+function formatRange(lo, hi){ return formatMoney(lo) + '–' + formatMoney(hi); }
+
+function submitEmail(){
+  var email = document.getElementById('in-email').value.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showErr('err-email'); return; }
+  hideErr('err-email');
+  var btn = document.getElementById('btn-unlock');
+  btn.disabled = true; btn.textContent = 'Unlocking…';
+
+  var payload = {
+    email: email,
+    salary: state.salary,
+    role: state.role.t,
+    role_group: state.role.g,
+    role_median: state.role.m,
+    experience_band: state.expLabel,
+    experience_factor: state.exp,
+    location: state.locLabel,
+    location_factor: state.loc,
+    years_left: state.years,
+    last_negotiation: state.raise,
+    expected_salary: state.expectedSalary,
+    annual_gap: state.gap,
+    silence_tax_low: state.silenceTaxLow,
+    silence_tax_central: state.silenceTax,
+    silence_tax_high: state.silenceTaxHigh,
+    leverage_index: state.leverage,
+    source: 'silence_tax_calculator_v2'
+  };
+
+  if (FORMSPREE_URL && FORMSPREE_URL.indexOf('YOUR_FORM_ID') === -1) {
+    fetch(FORMSPREE_URL, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'Accept':'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function(){ unlockResult(); }).catch(function(){ unlockResult(); });
+  } else {
+    setTimeout(unlockResult, 600);
+  }
+}
+
+function unlockResult(){
+  document.getElementById('b-yours').textContent = formatMoney(state.salary);
+  document.getElementById('b-median').textContent = formatMoney(state.role.m);
+  document.getElementById('b-exp').textContent = formatMoney(Math.round(state.role.m * state.exp));
+  document.getElementById('b-loc').textContent = formatMoney(state.expectedSalary);
+
+  var gapEl = document.getElementById('b-gap');
+  gapEl.textContent = (state.gap > 0 ? '−' : '') + formatMoney(state.gap);
+  gapEl.className = 'benchmark-val ' + (state.gap > 0 ? 'gap-pos' : 'gap-neg');
+
+  document.getElementById('final-value').textContent = formatRange(state.silenceTaxLow, state.silenceTaxHigh);
+  document.getElementById('final-range').textContent = 'Range over the next ' + state.years + ' working years.';
+
+  var pct = (state.salary / state.expectedSalary) * 100;
+  document.getElementById('m-pct').textContent = Math.round(pct) + '%';
+  document.getElementById('m-lev').textContent = state.leverage;
+
+  document.getElementById('result-intro').textContent = 'For a ' + state.expLabel + ' ' + state.role.t + ' (' + state.locLabel + '), based on US median data.';
+  document.getElementById('diag-text').textContent = buildDiag();
+  goTo('screen-result');
+}
+
+function buildDiag(){
+  if (state.gap <= 0) {
+    return 'Your current salary is at or above the market benchmark for your role, experience and location. The bigger risk in your situation is usually losing ground slowly to inflation and peers — a check-in every 12–18 months matters more than any single conversation.';
+  }
+  var pct = state.gap / state.expectedSalary;
+  var lev = state.leverage;
+  var never = (state.raise === 'never' || state.raise === '3y');
+
+  if (pct >= 0.25 && lev >= 12) {
+    return 'You are paid roughly 25%+ below the US benchmark for your role, experience and location, and your leverage signal is high. Whether this gap can actually be closed depends on your specific company, manager and timing — but the size of the gap suggests it is worth examining seriously.';
+  }
+  if (pct >= 0.15 && never) {
+    return 'You sit meaningfully below the benchmark for your role and you have never properly negotiated. The math behind that choice is now visible. Closing the gap is not automatic — it depends on preparation, market and timing — but the starting position is unusually skewed against you.';
+  }
+  if (pct >= 0.15) {
+    return 'You sit roughly 15–25% below the benchmark for your role, experience and location. The gap is real but moderate. The next useful step is checking your exact local market with two or three independent sources before deciding how to act.';
+  }
+  if (pct >= 0.05) {
+    return 'You are slightly below the benchmark for your role. A small gap is common and not necessarily worth a confrontation — what matters more is whether the gap is widening or narrowing year over year.';
+  }
+  return 'You are close to the benchmark for your role. The bigger watch-out is keeping pace with inflation and peer raises over the next few years.';
+}
+
+function restart(){
+  state = { salary:0, roleIdx:-1, role:null, exp:0, expLabel:'', loc:0, locLabel:'', years:0, raise:'', expectedSalary:0, gap:0, silenceTaxLow:0, silenceTax:0, silenceTaxHigh:0, leverage:0 };
+  document.getElementById('in-salary').value = '';
+  document.getElementById('in-email').value = '';
+  document.getElementById('role-search').value = '';
+  renderRoles('');
+  var opts = document.querySelectorAll('.option');
+  for (var i=0;i<opts.length;i++) opts[i].classList.remove('selected');
+  var btn = document.getElementById('btn-unlock');
+  btn.disabled = false; btn.textContent = 'Unlock my breakdown';
+  goTo('screen-intro');
+}
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'F12') { e.preventDefault(); return false; }
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) { e.preventDefault(); return false; }
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'u' || e.key === 'U' || e.key === 's' || e.key === 'S')) { e.preventDefault(); return false; }
+});
+console.log('%c⚠ STOP', 'color:#E07A1F;font-size:32px;font-weight:900;');
+console.log('%cThis tool is © Salary Lab. The full method is in the book "The Silence Taxed".', 'color:#0B2545;font-size:13px;');
+</script>
+</body>
+</html>
